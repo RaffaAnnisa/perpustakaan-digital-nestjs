@@ -43,4 +43,18 @@ export class BooksService {
     this.books.push(newBook);
     return newBook;
   }
+
+  /** Mengurangi stok buku (dipakai saat peminjaman). */
+  decreaseStock(id: number): Book {
+    const book = this.findOne(id);
+    book.stock -= 1;
+    return book;
+  }
+
+  /** Menambah stok buku (dipakai saat pengembalian). */
+  increaseStock(id: number): Book {
+    const book = this.findOne(id);
+    book.stock += 1;
+    return book;
+  }
 }
