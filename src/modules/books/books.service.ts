@@ -1,26 +1,46 @@
-import { Injectable } from '@nestjs/common';
-import { CreateBookDto } from './dto/create-book.dto.js';
-import { UpdateBookDto } from './dto/update-book.dto.js';
+import { Injectable, NotFoundException } from '@nestjs/common';
 
+/**
+ * Kontrak data Buku.
+ */
+export interface Book {
+  id: number;
+  title: string;
+  author: string;
+  isbn: string;
+  stock: number;
+}
+
+/**
+ * BooksService: business logic untuk data buku (penyimpanan in-memory).
+ * Service ini di-export oleh BooksModule agar dapat dipakai LoansModule.
+ */
 @Injectable()
 export class BooksService {
-  create(createBookDto: CreateBookDto) {
-    return 'This action adds a new book';
+  // private: hanya bisa diakses lewat method service (enkapsulasi)
+  private books: Book[] = [
+    { id: 1, title: 'Laskar Pelangi', author: 'Andrea Hirata', isbn: '978-979-3062-79-2', stock: 5 },
+    { id: 2, title: 'Bumi Manusia', author: 'Pramoedya Ananta Toer', isbn: '978-979-97312-3-4', stock: 3 },
+  ];
+
+  /** Mengambil semua buku. */
+  findAll(): Book[] {
+    return this.books;
   }
 
-  findAll() {
-    return `This action returns all books`;
+  /** Mengambil satu buku; melempar 404 jika tidak ada. */
+  findOne(id: number): Book {
+    const book = this.books.find((b) => b.id === id);
+    if (!book) {
+      throw new NotFoundException(`Book dengan id ${id} tidak ditemukan`);
+    }
+    return book;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} book`;
-  }
-
-  update(id: number, updateBookDto: UpdateBookDto) {
-    return `This action updates a #${id} book`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} book`;
+  /** Menambah buku baru. */
+  create(data: Omit<Book, 'id'>): Book {
+    const newBook: Book = { id: this.books.length + 1, ...data };
+    this.books.push(newBook);
+    return newBook;
   }
 }

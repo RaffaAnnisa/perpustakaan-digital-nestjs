@@ -3,6 +3,7 @@ import { BooksService } from './books.service.js';
 import { BooksController } from './books.controller.js';
 
 @Module({
+  exports: [BooksService], 
   controllers: [BooksController],
   providers: [BooksService],
 })
